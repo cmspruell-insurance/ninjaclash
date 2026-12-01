@@ -282,6 +282,10 @@ animation:fbTwinkle 2.8s ease-in-out infinite alternate}
 @keyframes fbTwinkle{from{opacity:.22}to{opacity:.55}}
 @media (prefers-reduced-motion:reduce){#startOv::before{animation:none;opacity:.3}}
 </style>
+<style id="wa-style">
+/* WAVE A — Duo checklist (A8): floating Store button out of the bottom zone (pause menu has a Store entry that clicks it) */
+.sg-storebtn{display:none !important}
+</style>
 </head>
 <body>
 <header>
@@ -4514,6 +4518,26 @@ window.FBKit=(function(){
   var mo=new MutationObserver(function(){wire();});
   mo.observe(document.documentElement,{childList:true,subtree:true});
   setTimeout(function(){mo.disconnect();},20000);
+}catch(e){}})();
+</script>
+<script id="wa-script">
+/* WAVE A — match-end share card (F1) in the end sheet. Combo display: named combo moves exist in-engine; visible callouts flagged for a later engine wave. */
+(function(){try{
+  var menuBtn=document.getElementById('endMenuBtn');
+  if(menuBtn && !document.getElementById('waShareBtn')){
+    var b=document.createElement('button');
+    b.type='button'; b.className='bigbtn ghost wa-share-btn'; b.id='waShareBtn'; b.style.textAlign='center';
+    b.textContent='\uD83D\uDCE4 Share result';
+    b.addEventListener('click',function(){
+      var t=document.getElementById('endTitle'); var sub=document.getElementById('endSub'); var hon=document.getElementById('endHonor');
+      var txt=(t?t.textContent.trim():'Shadow Clash')+(sub&&sub.textContent.trim()?' \u00B7 '+sub.textContent.trim():'')+(hon?' \u00B7 Honor earned '+hon.textContent.trim():'');
+      if(window.FBKit && FBKit.shareText){ FBKit.shareText(txt); return; }
+      var p={title:document.title,text:txt,url:location.href};
+      if(navigator.share){ navigator.share(p).catch(function(){}); return; }
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt+' '+location.href).catch(function(){}); }
+    });
+    menuBtn.parentNode.insertBefore(b, menuBtn);
+  }
 }catch(e){}})();
 </script>
 </body>
