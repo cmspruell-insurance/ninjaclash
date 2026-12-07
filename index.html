@@ -6272,5 +6272,95 @@ body.fighting #fightHint{font-size:13px !important;line-height:1.3;padding:6px 1
   }, 300);
 }catch(e){} })();
 </script>
+
+<style id="pref-icons-style">
+/* Idea 21 + I3 — Preference-Icon Trial Card (display only). Spacing 4/8/12/16. */
+.ba-style-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 4px}
+.ba-style-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,217,138,.55);background:rgba(255,217,138,.10);font-size:13px;font-weight:700;color:#f2ead8}
+.ba-style-why{font-size:12px;color:var(--muted,#b9b2a0);text-align:center;margin:4px 0 8px;line-height:1.45}
+.ba-style-line{display:block;margin-top:4px;font-size:12.5px;color:#ffd98a}
+</style>
+<script id="pref-icons-script">
+/* ============================================================================
+   Idea 21 + Innovation I3 (visual form) — "Preference-Icon Trial Card".
+   DISPLAY ONLY: the Daily Trial opponent card (and the Daily Trial menu
+   button) gain style icons for today's opponent, so the bout reads at a
+   glance before the first exchange. No fighter balance, AI, scoring,
+   prices or saves are touched; nothing here writes any storage key, and
+   the camera zoom-hold and the 2-tap quick-fight are untouched.
+
+   HONEST DERIVATION — every icon is computed live from the opponent's own
+   roster entry, using the game's own deriveStats():
+     ⚡ Fast          — deriveStats(def).speedMul >= 1.07 (the fighter's
+                        actual in-game move speed vs a ×1.00 baseline).
+     ⏳ Patient       — speedMul <= 1.00 AND reachMul >= 1.04: a measured
+                        pace traded for real in-game reach (deriveStats).
+     🛡️ Counter-heavy — a heavy punisher (def.power >= 1.08 while not
+                        fast), OR a reactive special in the game's own
+                        data: spin (hits every side), coil (grab punish),
+                        mirror (decoy takes the hit), heal (sustain).
+   A fighter matching none of the three is shown ⏳ Patient with its real
+   numbers, because a balanced sheet (e.g. KAZE speed ×1.00 / power ×1.00)
+   is a measured, patient style — never dressed up as fast or heavy.
+   ============================================================================ */
+(function(){try{
+  var REACTIVE = { spin:1, coil:1, mirror:1, heal:1 };
+  function styleFor(def){
+    if(!def) return [];
+    var st = null;
+    try{ st = (typeof deriveStats === 'function') ? deriveStats(def) : null; }catch(e){}
+    var speedMul = st ? st.speedMul : (def.speed || 1);
+    var reachMul = st ? st.reachMul : (def.reach || 1);
+    var power = def.power || 1;
+    var fast = speedMul >= 1.07;
+    var out = [], seen = {};
+    function add(id, icon, label, why){ if(seen[id]) return; seen[id] = 1; out.push({ id:id, icon:icon, label:label, why:why }); }
+    if(fast) add('fast', '\u26A1', 'Fast', 'Speed \u00D7' + speedMul.toFixed(2) + ' in game');
+    if(speedMul <= 1.00 && reachMul >= 1.04) add('patient', '\u23F3', 'Patient', 'Reach \u00D7' + reachMul.toFixed(2) + ' at a measured pace (Speed \u00D7' + speedMul.toFixed(2) + ')');
+    if((power >= 1.08 && !fast) || REACTIVE[def.specialId]) add('counter', '\uD83D\uDEE1\uFE0F', 'Counter-heavy',
+      REACTIVE[def.specialId] ? (def.specialName + ' answers your move') : ('Power \u00D7' + power.toFixed(2) + ' \u2014 punishes hard'));
+    if(!out.length) add('patient', '\u23F3', 'Patient', 'Balanced sheet \u2014 Speed \u00D7' + speedMul.toFixed(2) + ', Power \u00D7' + power.toFixed(2) + ', measured pace');
+    return out.slice(0, 3);
+  }
+  function todaysDef(){
+    try{ return (window.__baNinja && window.__baNinja.opponentFor) ? window.__baNinja.opponentFor() : null; }catch(e){ return null; }
+  }
+  function rowHtml(def){
+    var s = styleFor(def); if(!s.length) return '';
+    return '<div class="ba-style-row" role="img" aria-label="Opponent style: ' + s.map(function(x){ return x.label; }).join(', ') + '">'
+      + s.map(function(x){ return '<span class="ba-style-chip">' + x.icon + ' ' + x.label + '</span>'; }).join('')
+      + '</div><div class="ba-style-why">' + s.map(function(x){ return x.icon + ' ' + x.why; }).join(' \u00B7 ') + '</div>';
+  }
+  function decorate(){
+    var def = todaysDef(); if(!def) return;
+    /* the Daily Trial opponent intro card */
+    var card = document.getElementById('baIntroCard');
+    if(card && !card.hidden && !card.querySelector('.ba-style-row')){
+      var sheet = card.querySelector('.ba-intro-sheet');
+      var watch = card.querySelector('.ba-intro-watch');
+      if(sheet){
+        var holder = document.createElement('div');
+        holder.innerHTML = rowHtml(def);
+        if(watch) sheet.insertBefore(holder, watch); else sheet.appendChild(holder);
+      }
+    }
+    /* the Daily Trial menu button — same icons, one line */
+    var b = document.getElementById('baDailyTrialBtn');
+    if(b && !b.querySelector('.ba-style-line')){
+      var s = styleFor(def);
+      if(s.length){
+        var line = document.createElement('span');
+        line.className = 'ba-style-line';
+        line.textContent = 'Style: ' + s.map(function(x){ return x.icon + ' ' + x.label; }).join('  ');
+        b.appendChild(line);
+      }
+    }
+  }
+  decorate();
+  var mo = new MutationObserver(decorate);
+  mo.observe(document.documentElement, { childList:true, subtree:true });
+  window.__prefIcons = { styleFor: styleFor, forToday: function(){ return styleFor(todaysDef()); }, opponent: todaysDef };
+}catch(e){}})();
+</script>
 </body>
 </html>
