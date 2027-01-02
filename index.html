@@ -7970,5 +7970,68 @@ render();
 </script>
 <!-- /JAN1 ninjaclash #21 -->
 <div style="height:58vh"></div>
+
+<!-- JAN2 ninjaclash #21 -->
+<section class="d02" id="jan2-ninjaclash-21">
+<style>
+.d02{border:2px solid #C62828;border-radius:16px;padding:16px;margin:22px auto;max-width:560px;background:#fff;color:#212121;font-family:inherit}
+.d02 h3{margin:0 0 6px;font-size:1.12rem;color:#C62828}
+.d02 p{margin:4px 0;line-height:1.45}
+.d02 .status{font-weight:700;margin-top:10px;min-height:1.3em}
+.d02 button{font-size:1rem;padding:12px 14px;border-radius:12px;border:2px solid #C62828;background:#fff;color:#212121;cursor:pointer;min-height:48px}
+.d02 button.done{background:#C62828;color:#fff}
+.d02 button:active{transform:scale(.97)}
+.d02 input[type=text],.d02 textarea,.d02 select{font-size:1rem;padding:11px;border-radius:10px;border:2px solid #9E9E9E;width:100%;box-sizing:border-box;margin:4px 0;min-height:48px}
+.d02 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.d02 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.d02 .grid .cell{min-height:56px;font-size:1.2rem}
+.d02 .card{border:2px dashed #C62828;border-radius:12px;padding:12px;margin:10px 0;background:#FFEBEE}
+.d02 .big{font-size:1.3rem;text-align:center;padding:8px}
+.d02 .scene{font-size:1.6rem;text-align:center;padding:10px;letter-spacing:.1em}
+.d02 .bar{height:12px;background:#FFCDD2;border-radius:6px;overflow:hidden;margin:8px 0}
+.d02 .bar i{display:block;height:100%;background:linear-gradient(90deg,#FFD54F,#FF8F00);width:0%}
+.d02 .flip{transform:rotate(180deg);border:1px dashed #9E9E9E;border-radius:12px;padding:10px;margin:10px 0}
+.d02 ul.lst{list-style:none;padding:0;margin:8px 0}
+.d02 ul.lst li{border:1px solid #E0E0E0;border-radius:10px;padding:8px 10px;margin:6px 0}
+.d02 .holdbar{height:10px;background:#FFCDD2;border-radius:6px;overflow:hidden;margin:8px 0}
+.d02 .holdbar i{display:block;height:100%;background:#C62828;width:0%}
+body.fm-on section.d02{display:none!important}
+</style>
+<h3>🥷 Face-to-Face Same-Phone Trial</h3>
+<p>A separate face-to-face bout: phone flat, flipped controls at opposite ends, two fighters on one screen. Strike beats Feint, Block beats Strike, Feint beats Block — and if BOTH fighters pick Bond, the Bond Pair move lands. Daily Trial, saves, and economy untouched.</p><div class="flip"><p><strong>Far fighter</strong>:</p><div class="row"><button type="button" data-p="2" data-m="Strike">⚔️ Strike</button><button type="button" data-p="2" data-m="Block">🛡️ Block</button><button type="button" data-p="2" data-m="Feint">🌀 Feint</button><button type="button" data-p="2" data-m="Bond">🔗 Bond</button></div></div><p class="score big">Far 0 — 0 Near</p><div><p><strong>Near fighter</strong>:</p><div class="row"><button type="button" data-p="1" data-m="Strike">⚔️ Strike</button><button type="button" data-p="1" data-m="Block">🛡️ Block</button><button type="button" data-p="1" data-m="Feint">🌀 Feint</button><button type="button" data-p="1" data-m="Bond">🔗 Bond</button></div></div><div class="row"><button type="button" class="clash">💥 Clash!</button></div>
+<p class="status" role="status"></p>
+</section>
+<script>
+(function(){
+var root=document.getElementById('jan2-ninjaclash-21');
+if(!root) return;
+var KEY='jan2.ninjaclash.21.v1';
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+function save(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} }
+function say(t){ root.querySelector('.status').textContent=t; }
+
+var d=load(); if(!d.score) d.score={1:0,2:0};
+var BEATS={Strike:'Feint', Block:'Strike', Feint:'Block'};
+function render(){
+ root.querySelector('.score').textContent='Far '+d.score[2]+' — '+d.score[1]+' Near';
+ root.querySelectorAll('button[data-p]').forEach(function(b){ b.classList.toggle('done', d['pick'+b.getAttribute('data-p')]===b.getAttribute('data-m')); });
+ if(d.score[1]>=2||d.score[2]>=2) say('Bout over 🏆 — '+(d.score[1]>=2?'Near':'Far')+' fighter takes it. Same phone, face to face.');
+ else if(d.last) say(d.last);
+ else say('Both fighters pick in secret, then Clash. '+(d.pick1&&d.pick2?'Both in — clash!':(d.pick1||d.pick2?'One in…':'No picks yet.')));
+}
+root.querySelectorAll('button[data-p]').forEach(function(b){ b.addEventListener('click', function(){ d['pick'+b.getAttribute('data-p')]=b.getAttribute('data-m'); d.last=null; save(d); render(); }); });
+root.querySelector('.clash').addEventListener('click', function(){
+ if(!d.pick1||!d.pick2){ say('Both fighters must pick first.'); return; }
+ if(d.pick1==='Bond'&&d.pick2==='Bond'){ d.score[1]++; d.score[2]++; d.bond=true; d.last='🔗 BOND PAIR MOVE — both picked Bond: the tether strike lands for both!'; }
+ else if(d.pick1===d.pick2) d.last='Matched '+d.pick1+'s — no score, go again.';
+ else if(BEATS[d.pick1]===d.pick2){ d.score[1]++; d.last='Near’s '+d.pick1+' beats Far’s '+d.pick2+'.'; }
+ else { d.score[2]++; d.last='Far’s '+d.pick2+' beats Near’s '+d.pick1+'.'; }
+ d.pick1=null; d.pick2=null; save(d); render();
+});
+render();
+
+})();
+</script>
+<!-- /JAN2 ninjaclash #21 -->
 </body>
 </html>
